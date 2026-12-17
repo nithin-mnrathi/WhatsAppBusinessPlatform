@@ -1,0 +1,184 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Business Platform</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #222;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-weight: normal;
+        }
+
+            .consent input {
+                width: auto;
+                margin-top: 3px;
+            }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #16834a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        #status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Customer Submission Form</h2>
+
+        <form id="submissionForm">
+
+            <label for="name">Full Name</label>
+            <input type="text"
+                   id="name"
+                   maxlength="100"
+                   required>
+
+            <label for="phoneNumber">WhatsApp Phone Number</label>
+            <input type="tel"
+                   id="phoneNumber"
+                   placeholder="+919876543210"
+                   pattern="\+?[1-9][0-9]{7,14}"
+                   title="Enter a valid international phone number."
+                   maxlength="16"
+                   required>
+
+            <label for="message">Message</label>
+            <textarea id="message"
+                      rows="4"
+                      maxlength="1000"
+                      required></textarea>
+
+            <label class="consent">
+                <input type="checkbox" id="consent" required>
+                I agree to receive WhatsApp notifications
+                regarding this submission.
+            </label>
+
+            <button type="submit" id="submitButton">
+                Submit
+            </button>
+
+        </form>
+
+        <p id="status" role="status"></p>
+
+    </div>
+
+    <script>const form = document.getElementById("submissionForm");
+    const statusMessage = document.getElementById("status");
+    const submitButton = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const submission = {
+            name: document.getElementById("name").value.trim(),
+            phoneNumber: document.getElementById("phoneNumber").value.trim(),
+            message: document.getElementById("message").value.trim(),
+            consent: document.getElementById("consent").checked
+        };
+
+        if (!submission.name || !submission.phoneNumber ||
+            !submission.message || !submission.consent) {
+            statusMessage.textContent = "Please complete all required fields.";
+            return;
+        }
+
+        submitButton.disabled = true;
+        statusMessage.textContent = "Submitting...";
+
+        try {
+            const response = await fetch("/api/FormSubmission", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(submission)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Submission failed.");
+            }
+
+            statusMessage.textContent =
+                "Submission successful! Your ID is " + result.submissionId;
+
+            form.reset();
+
+        } catch (error) {
+            statusMessage.textContent = error.message;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });</script>
+
+</body>
+</html>
